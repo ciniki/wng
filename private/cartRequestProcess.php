@@ -546,6 +546,8 @@ function ciniki_wng_cartRequestProcess(&$ciniki, $tnid, &$request) {
 
         if( $_POST['donate'] == 'Add' && isset($_POST['amount']) && $_POST['amount'] != '' ) {
             $amount = preg_replace("/[^0-9\.]/", '', $_POST['amount']);
+        } elseif( $_POST['donate'] == 'Donate' && isset($_POST['amount']) && $_POST['amount'] != '' ) {
+            $amount = preg_replace("/[^0-9\.]/", '', $_POST['amount']);
         } else {
             $amount = preg_replace("/[^0-9\.]/", '', $_POST['donate']);
         }
