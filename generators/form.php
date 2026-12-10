@@ -1044,6 +1044,17 @@ function ciniki_wng_generators_form(&$ciniki, $tnid, $request, $block) {
                     . ($editable == 'no' ? " readonly" : '')
                     . ">"; 
                 $fields_html .= "</div>";
+                if( isset($field['country']) && $field['country'] == 'yes' ) {
+                    $fields_html .= "<div class='size-small'>";
+                    $fields_html .= "<label for='f-{$field['id']}-country'>Country</label>";
+                    $fields_html .= "<input type='{$field['ftype']}' name='f-{$field['id']}-country' id='f-{$field['id']}-country'"
+                        . ' value="' . (isset($field['value']['country']) ? htmlspecialchars($field['value']['country']) : '') . '"'
+                        . " maxlength='10'"
+                        . ($editable == 'no' ? '' : " autocomplete='country'")
+                        . ($editable == 'no' ? " readonly" : '')
+                        . ">"; 
+                    $fields_html .= "</div>";
+                }
             }
             elseif( $field['ftype'] == 'textarea' ) {
                 $fields_html .= "<label for='f-{$field['id']}' class='" . ($field['label'] == '' ? 'hidden' : '') . "'>" . $field['label'] . "</label>{$help_info}";

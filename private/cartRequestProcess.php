@@ -1017,6 +1017,7 @@ function ciniki_wng_cartRequestProcess(&$ciniki, $tnid, &$request) {
 
         //
         // Check for donations and require billing address
+        // Check if shipping items require shipping address
         //
         if( $display_signup != 'yes' ) {
             $donation_amount = 0;
@@ -1049,7 +1050,61 @@ function ciniki_wng_cartRequestProcess(&$ciniki, $tnid, &$request) {
                     return $rc;
                 } elseif( $rc['stat'] != 'ok' ) {
                     return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.wng.285', 'msg'=>'Unable to check address', 'err'=>$rc['err']));
+                } elseif( isset($rc['updated']) && $rc['updated'] == 'yes' ) {
+                    $rc = ciniki_sapos_wng_cartLoad($ciniki, $tnid, $request);
+                    if( $rc['stat'] != 'ok' ) { 
+                        return $rc;
+                    }
+                    $cart = $rc['cart'];
+                    $request['session']['cart'] = $rc['cart'];
                 } elseif( isset($rc['cart']) ) {
+                    $cart = $rc['cart'];
+                }
+            }
+        }
+
+        //
+        // Check for shipped items and require shipping address
+        //
+        if( $display_signup != 'yes' ) {
+            $shipping = 'no';
+            foreach($cart['items'] as $iid => $item) {
+                $item = $item['item'];
+                if( ($item['flags']&0x40) == 0x40 ) {
+                    $shipping = 'yes';
+                }
+            }
+
+            if( $shipping == 'yes'
+                && ($cart['shipping_address1'] == ''
+                || $cart['shipping_city'] == ''
+                || $cart['shipping_province'] == ''
+                || $cart['shipping_postal'] == ''
+                || $cart['shipping_country'] == ''
+                )) {
+                ciniki_core_loadMethod($ciniki, 'ciniki', 'sapos', 'wng', 'cartAddressCheck');
+                $rc = ciniki_sapos_wng_cartAddressCheck($ciniki, $tnid, $request, [
+                    'cart' => $cart,
+                    'billing' => 'yes',
+                    'shipping' => 'yes',
+//                    'msg' => 'We require your shipping addresses.',
+                    ]);
+                if( isset($rc['blocks']) ) {
+                    return $rc;
+                } elseif( $rc['stat'] != 'ok' ) {
+                    return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.wng.285', 'msg'=>'Unable to check address', 'err'=>$rc['err']));
+                } elseif( isset($rc['updated']) && $rc['updated'] == 'yes' ) {
+                    // reload cart
+                    $rc = ciniki_sapos_wng_cartLoad($ciniki, $tnid, $request);
+                    if( $rc['stat'] != 'ok' ) { 
+                        return $rc;
+                    }
+                    $cart = $rc['cart'];
+                    $request['session']['cart'] = $rc['cart'];
+                } elseif( isset($rc['cart']) ) {
+                    //
+                    // Success, calculate shipping
+                    //
                     $cart = $rc['cart'];
                 }
             }
@@ -1840,11 +1895,15 @@ function ciniki_wng_cartRequestProcess(&$ciniki, $tnid, &$request) {
                         $content .= "</td>";
                     } elseif( $cart['subtotal_amount'] > 0 && $cart['customer_id'] == 0 ) {
                         $content .= "<td class='alignright'>";
-                        $content .= "TBD";
+                            $content .= "TBD";
                         $content .= "</td>" . ($cart_edit=='yes'?'<td></td>':'');
                     } else {
                         $content .= "<td class='alignright'>";
-                        $content .= numfmt_format_currency($intl_currency_fmt, $cart['shipping_amount'], $intl_currency);
+                        if( ciniki_core_checkModuleFlags($ciniki, 'ciniki.sapos', 0x40) && $cart['billing_country'] == '' ) {
+                            $content .= 'TBD';
+                        } else {
+                            $content .= numfmt_format_currency($intl_currency_fmt, $cart['shipping_amount'], $intl_currency);
+                        }
                         $content .= "</td>" . ($cart_edit=='yes'?'<td></td>':'');
                     }
                     $content .= "</tr>";
