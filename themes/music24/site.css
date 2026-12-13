@@ -666,6 +666,7 @@ header .block-imagemenu .main-menu nav {
 }
 
 /* Forms */
+.block-form.volunteer-shift-filter .content { max-width: 100%; }
 .block-form .form-section.selected > a,
 .block-form .repeat-tabs .selected {
     background: #fff;
