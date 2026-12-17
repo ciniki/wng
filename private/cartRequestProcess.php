@@ -2188,7 +2188,11 @@ function ciniki_wng_cartRequestProcess(&$ciniki, $tnid, &$request) {
             }
 
             if( $cart_edit == 'yes' && isset($settings['cart-bottom-message']) && $settings['cart-bottom-message'] != '' && $settings['cart-bottom-message'] != 'null' ) {
-                $content .= "<div class='bottom-message'><p class='message'>" . $settings['cart-bottom-message'] . "</p></div>";
+                ciniki_core_loadMethod($ciniki, 'ciniki', 'wng', 'private', 'contentProcess');
+                $rc = ciniki_wng_contentProcess($ciniki, $tnid, $request, $settings['cart-bottom-message']);
+                if( $rc['stat'] == 'ok' ) {
+                    $content .= "<div class='bottom-message'>" . $rc['content'] . "</div>";
+                }
             }
 
             //
