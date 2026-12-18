@@ -330,6 +330,24 @@ function ciniki_wng_wng_sections(&$ciniki, $tnid, $args) {
     }*/
 
     //
+    // A series of child page buttons
+    //
+    $sections['ciniki.wng.childpagebuttons'] = array(
+        'name'=>'Child Page Buttons',
+        'module' => 'Website',
+        'settings'=>array(
+            'title' => array('label'=>'Title', 'type'=>'text'),
+            'subtitle' => array('label'=>'Subtitle', 'type'=>'text'),
+            'align' => array('label'=>'Alignment', 'type'=>'toggle', 'default'=>'left', 'toggles'=>array(
+                'left' => 'Left',
+                'center' => 'Center',
+                'right' => 'Right',
+                )),
+            'parent-page' => array('label'=>'Parent Page', 'type'=>'select', 'pages'=>'yes'),
+            ),
+        );
+
+    //
     // Text Content & Photo
     //
     $sections['ciniki.wng.contentphoto'] = array(
