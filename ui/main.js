@@ -809,6 +809,7 @@ function ciniki_wng_main() {
             return false;
         }
         var p = M.ciniki_wng_main.site;
+        p.title = rsp.site.name.replace(/Website - /,'');
         p.data = rsp;
         if( rsp.page != null ) {
             p.data.pagedetails = [
