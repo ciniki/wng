@@ -167,6 +167,10 @@
     width: auto;
     flex-basis: auto;
 }
+.block-form .field.field-viewtext.help-instructions label,
+.block-form.simple .field.field-viewtext.help-instructions label {    
+    display: block;
+}
 .block-form .field.field-document.help-instructions label,
 .block-form.simple .field.field-file.help-instructions label {    
     flex-basis: auto;
