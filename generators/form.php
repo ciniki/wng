@@ -321,6 +321,7 @@ function ciniki_wng_generators_form(&$ciniki, $tnid, $request, $block) {
                             $sections .= "<label for='f-{$field['id']}' class='{$req}'>" . $field['label'] . "</label>";
                             $sections .= $field_description;
                             $sections .= "<input type='{$field['ftype']}' name='f-{$field['id']}' id='f-{$field['id']}'"
+                                . (isset($field['step']) && is_numeric($field['step']) ? ' step="' . $field['step'] . '"' : '')
                                 . ' value="' . (isset($field['value']) ? htmlspecialchars($field['value']) : '') . '"'
                                 . (isset($field['onkeyup']) ? " oninput='{$field['onkeyup']}'" : '')
                                 . ($editable == 'no' ? " readonly" : '')
@@ -955,6 +956,7 @@ function ciniki_wng_generators_form(&$ciniki, $tnid, $request, $block) {
                 $fields_html .= "<label for='f-{$field['id']}'>" . $field['label'] . "</label>{$help_info}";
                 $fields_html .= $field_description;
                 $fields_html .= "<input type='{$field['ftype']}' name='f-{$field['id']}' id='f-{$field['id']}'"
+                    . (isset($field['step']) && is_numeric($field['step']) ? ' step="' . $field['step'] . '"' : '')
                     . ' value="' . (isset($field['value']) ? htmlspecialchars($field['value']) : '') . '"'
                     . (isset($field['onkeyup']) ? " oninput='{$field['onkeyup']}'" : '')
                     . ($editable == 'no' ? " readonly" : '')
